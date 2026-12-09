@@ -6,6 +6,8 @@
 
 Logs in to Firefox Accounts, fetches a Guardian proxy pass, and exposes a local SOCKS5 CONNECT proxy over upstream HTTP/2 or HTTP/3 VPN sessions — with a built-in Fastly anti-bot challenge solver and automatic session token rotation.
 
+A fork of [UjuiUjuMandan/firefox-vpn-client](https://github.com/UjuiUjuMandan/firefox-vpn-client). Not affiliated with Mozilla or the upstream author.
+
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://go.dev/)
 [![SOCKS5](https://img.shields.io/badge/SOCKS5-CONNECT-1F2C38?style=for-the-badge)](https://en.wikipedia.org/wiki/SOCKS)
 [![HTTP/2](https://img.shields.io/badge/HTTP%2F2-CONNECT-0052CC?style=for-the-badge)](https://httpwg.org/specs/rfc9113.html)
@@ -28,6 +30,7 @@ Logs in to Firefox Accounts, fetches a Guardian proxy pass, and exposes a local 
 
 ## 📑 Table of Contents
 
+- [Features](#-features)
 - [System Architecture](#-system-architecture)
 - [Project Structure](#-project-structure)
 - [Core Modules](#-core-modules)
@@ -45,6 +48,22 @@ Logs in to Firefox Accounts, fetches a Guardian proxy pass, and exposes a local 
 - [Development](#-development)
 - [Testing](#-testing)
 - [Troubleshooting](#-troubleshooting)
+- [License & Upstream](#-license--upstream)
+
+---
+
+## ✨ Features
+
+| Capability | What it does |
+| :-- | :-- |
+| **Firefox Accounts login** | Email + password sign-in with email 2FA, PBKDF2+HKDF password stretching, Hawk-signed session calls, and OAuth refresh tokens persisted with `0600` permissions. |
+| **Fastly challenge solver** | Detects the HTTP 406 client challenge, solves `pow`, `pat`, and `clientmetrics` challenges, installs the earned cookie, and retries each FxA call up to 5 times. |
+| **Guardian proxy passes** | Fetches the proxy pass JWT and quota headers, activates the account, and corrects skewed `nbf`/`exp` claim times against the local clock. |
+| **Location selection** | Resolves the Country → City → Server tree from Mozilla Remote Settings; `-country` accepts a code or name, `-proxy` pins one upstream, and `-proxy-state-file` reuses the last good choice. |
+| **Session token pool** | Rotates a `.txt` pool automatically when a token's monthly quota is exhausted or the token is rejected, resuming from `<token-file>.state`. |
+| **SOCKS5 data plane** | No-auth SOCKS5 CONNECT on loopback, carried over HTTP/2 (TLS) or HTTP/3 (QUIC), with an optional upstream session pool, keepalive liveness, and renewal 2 minutes before expiry. |
+| **systemd deployment** | `scripts/install-systemd.sh` installs a hardened unit, a dedicated `firefox-vpn` user, and a health timer that probes the proxy through SOCKS5 and TLS. |
+| **Strict lint gate** | Every golangci-lint v2 linter enabled (`default: all`) with a gate at 0 issues and 0 warnings. |
 
 ---
 
@@ -558,3 +577,21 @@ All log lines use the `<RFC3339 timestamp> <LEVEL> <message>` format on stderr.
 For latency analysis and tuning (Fastly POPs vs configured location vs actual exit,
 `UPSTREAM_CONNS` sizing, health-check targeting), see
 [OPERATOR.md](OPERATOR.md) — the canonical operator notes.
+
+---
+
+## 📜 License & Upstream
+
+This repository is a fork of
+[UjuiUjuMandan/firefox-vpn-client](https://github.com/UjuiUjuMandan/firefox-vpn-client).
+The client code comes from upstream; this fork adds a strict golangci-lint gate
+([`.golangci.yml`](.golangci.yml)) and maintains its own README.
+
+Neither the upstream project nor this fork contains a license file, so no license is
+granted and copyright remains with the original author(s). Redistribution or reuse
+beyond what GitHub's terms allow for viewing and forking needs the copyright holder's
+permission.
+
+This is an unofficial client. It is not affiliated with, endorsed by, or supported by
+Mozilla or the upstream author. Mozilla VPN, Firefox, and related marks are trademarks
+of the Mozilla Foundation.
