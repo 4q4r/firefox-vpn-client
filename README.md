@@ -1,6 +1,6 @@
-# 🦊 Firefox VPN Client
-
 <div align="center">
+
+<h1>🦊 Firefox VPN Client</h1>
 
 **Unofficial Go client for the Mozilla VPN proxy network**
 
